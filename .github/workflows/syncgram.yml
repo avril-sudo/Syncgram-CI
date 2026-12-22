@@ -1,17 +1,17 @@
-name: Syncgram full fork build (non-fork CI)
+﻿name: Syncgram full fork build (Intel)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ intel ]
   workflow_dispatch:
 
 concurrency:
-  group: syncgram-full-ci
+  group: syncgram-full-ci-intel
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     timeout-minutes: 350
 
     steps:
@@ -19,9 +19,8 @@ jobs:
         run: |
           set -euxo pipefail
           df -h /
-          for app in /Applications/Xcode_27*.app /Applications/Xcode_26*.app; do
-            case "$app" in
-              /Applications/Xcode_27.1.app) ;;
+          for app in /Applications/Xcode_26*.app; do
+            case "$app" in`n              /Applications/Xcode_26.6.app|/Applications/Xcode_26.6.0.app) ;;
               *) sudo rm -rf "$app" || true ;;
             esac
           done
@@ -34,10 +33,10 @@ jobs:
           sudo rm -rf /Users/runner/.gradle /Users/runner/.pub-cache /Users/runner/.rustup/toolchains/*/share/doc || true
           df -h /
 
-      - name: Select Xcode 27.1
+      - name: Select Xcode 26.6
         run: |
           set -euxo pipefail
-          sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
           sw_vers
           xcrun --sdk iphoneos --show-sdk-path
@@ -76,6 +75,7 @@ jobs:
           python3 -u build-system/Make/Make.py \
             --verbose \
             --bazelUserRoot=/private/var/tmp/_bazel_syncgram \
+            --overrideXcodeVersion \\
             build \
             --configurationPath=build-system/syncgram-configuration.json \
             --codesigningInformationPath=build-system/syncgram-fake-codesigning \
